@@ -336,3 +336,17 @@ input[type="number"],input[type="text"],select{width:100%;padding:10px;border-ra
 .vaciar-pendiente {
   background-color: #e3e3ba;
 }
+
+
+@media print {
+  .vaciar-pendiente td {
+    background: #e3e3ba !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  table td, table th {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

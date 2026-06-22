@@ -1054,17 +1054,19 @@ if (el('exportBarrPDF')) {
 
       const litros = (parseFloat(count) || 0) * (parseFloat(type?.value) || 0);
 
-      rowsHtml += `
-        <tr>
-          <td>${count}</td>
-          <td>${type?.value || ''}</td>
-          <td>${litros.toFixed(0)}</td>
-          <td>${anyada?.value || ''}</td>
-          <td>${fecha}</td>
-          <td>${carac}</td>
-          <td>${color?.value || ''}</td>
-        </tr>
-      `;
+      const pendiente = r.classList.contains('vaciar-pendiente');
+
+rowsHtml += `
+  <tr style="${pendiente ? 'background:#e3e3ba;' : ''}">
+    <td>${count}</td>
+    <td>${type?.value || ''}</td>
+    <td>${litros.toFixed(0)}</td>
+    <td>${anyada?.value || ''}</td>
+    <td>${fecha}</td>
+    <td>${carac}</td>
+    <td>${color?.value || ''}</td>
+  </tr>
+`;
     });
 
     const tableHtml = `
@@ -1085,6 +1087,7 @@ if (el('exportBarrPDF')) {
         </tbody>
       </table>
     `;
+    
 
     // ===== 2. TOTALES =====
     const totalBarricas = barrCount?.textContent || '0';
