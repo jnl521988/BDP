@@ -1444,7 +1444,65 @@ function exportSalaCompletaJPG(){
       const y = 70+r*(cellH+6);
       const st = state[idx];
       const fill = st ? (colorMap[st.colorName] || '#ddd') : '#f7f7f8';
-      svg += `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="6" fill="${fill}" stroke="#ddd"/>`;
+      for(let r = 0; r < rows; r++){
+  for(let c = 0; c < cols; c++){
+
+    const idx = r * cols + c;
+    const x = 20 + c * (cellW + 6);
+    const y = 70 + r * (cellH + 6);
+
+    const st = state[idx];
+
+    if(!st){
+      svg += `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="6" fill="#f7f7f8" stroke="#ddd"/>`;
+      continue;
+    }
+
+    const fill = colorMap[st.colorName] || '#ddd';
+    const esDivina = st.colorName.startsWith('DIVINA');
+
+    if(esDivina){
+      const cx = x + cellW / 2;
+      const cy = y + cellH / 2;
+      const radius = cellW / 2;
+
+      svg += `
+        <circle
+          cx="${cx}"
+          cy="${cy}"
+          r="${radius}"
+          fill="${fill}"
+          stroke="#ddd"
+        />
+      `;
+    } else {
+      svg += `
+        <rect
+          x="${x}"
+          y="${y}"
+          width="${cellW}"
+          height="${cellH}"
+          rx="6"
+          fill="${fill}"
+          stroke="#ddd"
+        />
+      `;
+    }
+
+    svg += `
+      <text
+        x="${x + cellW / 2}"
+        y="${y + cellH / 2}"
+        font-size="12"
+        text-anchor="middle"
+        alignment-baseline="middle"
+        fill="#fff"
+      >
+        ${st.count}
+      </text>
+    `;
+  }
+}
       if(st) svg += `<text x="${x+cellW/2}" y="${y+cellH/2}" font-size="12" text-anchor="middle" alignment-baseline="middle" fill="#fff">${st.count}</text>`;
     }
   }
@@ -1453,7 +1511,29 @@ function exportSalaCompletaJPG(){
   let yL = 80;
   svg += `<text x="${gridW+30}" y="70" font-size="18" font-weight="bold">Barricas</text>`;
   paletteItems.forEach(p => {
-    svg += `<rect x="${gridW+30}" y="${yL}" width="20" height="20" fill="${colorMap[p.name] || '#999'}"/>`;
+    const esDivina = p.name.startsWith('DIVINA');
+
+if(esDivina){
+  svg += `
+    <circle
+      cx="${gridW + 40}"
+      cy="${yL + 10}"
+      r="10"
+      fill="${colorMap[p.name] || '#999'}"
+    />
+  `;
+} else {
+  svg += `
+    <rect
+      x="${gridW + 30}"
+      y="${yL}"
+      width="20"
+      height="20"
+      rx="4"
+      fill="${colorMap[p.name] || '#999'}"
+    />
+  `;
+}
     svg += `<text x="${gridW+60}" y="${yL+15}" font-size="14">${p.label}</text>`;
     yL += 28;
   });
@@ -2416,25 +2496,117 @@ function exportSalaCompletaPDF(){
     svg += `<rect width="100%" height="100%" fill="#ffffff"/>`;
     svg += `<text x="${width/2}" y="40" font-size="28" text-anchor="middle" font-weight="bold">SALA ${currentSala}</text>`;
 
-    for(let r=0; r<rows; r++){
-        for(let c=0; c<cols; c++){
-            const idx = r*cols + c;
-            const x = 20 + c*(cellW+6);
-            const y = 70 + r*(cellH+6);
-            const st = state[idx];
-            const fill = st ? (colorMap[st.colorName]||'#ddd') : '#f7f7f8';
-            svg += `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="6" fill="${fill}" stroke="#ddd"/>`;
-            if(st) svg += `<text x="${x+cellW/2}" y="${y+cellH/2}" font-size="12" text-anchor="middle" alignment-baseline="middle" fill="#fff">${st.count}</text>`;
+   for(let r=0; r<rows; r++){
+    for(let c=0; c<cols; c++){
+
+        const idx = r * cols + c;
+        const x = 20 + c * (cellW + 6);
+        const y = 70 + r * (cellH + 6);
+
+        const st = state[idx];
+
+        if(!st){
+            svg += `
+                <rect
+                    x="${x}"
+                    y="${y}"
+                    width="${cellW}"
+                    height="${cellH}"
+                    rx="6"
+                    fill="#f7f7f8"
+                    stroke="#ddd"
+                />
+            `;
+            continue;
         }
+
+        const fill = colorMap[st.colorName] || '#ddd';
+
+        const esDivina =
+            st.colorName === 'DIVINA-1' ||
+            st.colorName === 'DIVINA-2';
+
+        if(esDivina){
+
+            svg += `
+                <circle
+                    cx="${x + cellW/2}"
+                    cy="${y + cellH/2}"
+                    r="${cellW/2}"
+                    fill="${fill}"
+                    stroke="#ddd"
+                />
+            `;
+
+        }else{
+
+            svg += `
+                <rect
+                    x="${x}"
+                    y="${y}"
+                    width="${cellW}"
+                    height="${cellH}"
+                    rx="6"
+                    fill="${fill}"
+                    stroke="#ddd"
+                />
+            `;
+
+        }
+
+        svg += `
+            <text
+                x="${x + cellW/2}"
+                y="${y + cellH/2}"
+                font-size="12"
+                text-anchor="middle"
+                alignment-baseline="middle"
+                fill="#fff"
+            >
+                ${st.count}
+            </text>
+        `;
     }
+}
 
     let yL = 80;
     svg += `<text x="${gridW+30}" y="70" font-size="18" font-weight="bold">Barricas</text>`;
-    paletteItems.forEach(p=>{
-        svg += `<rect x="${gridW+30}" y="${yL}" width="20" height="20" fill="${colorMap[p.name]||'#999'}"/>`;
-        svg += `<text x="${gridW+60}" y="${yL+15}" font-size="14">${p.label}</text>`;
-        yL += 28;
-    });
+   paletteItems.forEach(p=>{
+
+    const esDivina =
+        p.name === 'DIVINA-1' ||
+        p.name === 'DIVINA-2';
+
+    if(esDivina){
+
+        svg += `
+            <circle
+                cx="${gridW + 40}"
+                cy="${yL + 10}"
+                r="10"
+                fill="${colorMap[p.name] || '#999'}"
+            />
+        `;
+
+    }else{
+
+        svg += `
+            <rect
+                x="${gridW + 30}"
+                y="${yL}"
+                width="20"
+                height="20"
+                rx="4"
+                fill="${colorMap[p.name] || '#999'}"
+            />
+        `;
+
+    }
+
+    svg += `<text x="${gridW+60}" y="${yL+15}" font-size="14">${p.label}</text>`;
+
+    yL += 28;
+});
 
     svg += `<rect x="0" y="${gridH+90}" width="${width}" height="70" fill="#e9ecef"/>`;
     svg += `<text x="${width/2}" y="${gridH+120}" font-size="20" text-anchor="middle" font-weight="bold">Total Sala ${currentSala}: ${totalSala} barricas</text>`;
