@@ -76,7 +76,7 @@ if (el('addMixRow')) {
   el('addMixRow').onclick = () => addMixRow();
 }
 
-function addMixRow(dep='', vol='', grad='', ph='', aci='', crianza='', duelas='', caract='') {
+function addMixRow(dep='', vol='', grad='', ph='', aci='', anyada='', crianza='', duelas='', caract='') {
   if(!mixBody) return;
 
   const tr = document.createElement('tr');
@@ -87,6 +87,18 @@ function addMixRow(dep='', vol='', grad='', ph='', aci='', crianza='', duelas=''
     <td><input class="mixGrad" type="number" step="0.01" value="${grad}"></td>
     <td><input class="mixPh" type="number" step="0.01" value="${ph}"></td>
     <td><input class="mixAci" type="number" step="0.01" value="${aci}"></td>
+     <td>
+      <select class="mixAnyada">
+        <option value="">—</option>
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+        <option value="2029">2029</option>
+        <option value="2030">2030</option>
+      </select>
+    </td>
     <td><input class="mixCrianza" type="number" step="0.1" value="${crianza}"></td>
     <td><input class="mixDuelas" type="number" step="0.1" value="${duelas}"></td>
     <td><input class="mixCaract" type="text" value="${caract || ''}"></td>
@@ -94,6 +106,11 @@ function addMixRow(dep='', vol='', grad='', ph='', aci='', crianza='', duelas=''
   `;
 
   mixBody.appendChild(tr);
+
+   // Seleccionar añada guardada
+  if(anyada) {
+    tr.querySelector('.mixAnyada').value = anyada;
+  }
 
   // Eventos
   tr.querySelector('.delMix').addEventListener('click', ()=>{
@@ -135,6 +152,9 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
 
   let total=0,sumGrad=0,sumAci=0,sumH=0,volH=0;
 
+// Litros por añada
+let litrosPorAnyada = {};
+
   // 🔥 NUEVO
   let sumCrianza = 0;
   let sumDuelas = 0;
@@ -147,6 +167,7 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
     const v=parseFloat(r.querySelector('.mixVol').value)||0;
     const g=parseFloat(r.querySelector('.mixGrad').value)||0;
     const a=parseFloat(r.querySelector('.mixAci').value)||0;
+    const anyada = r.querySelector('.mixAnyada')?.value || '';
 
     const pRaw=r.querySelector('.mixPh').value;
     const p = pRaw===''?null:parseFloat(pRaw);
@@ -157,6 +178,15 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
     total+=v;
     sumGrad+=v*g;
     sumAci+=v*a;
+
+    // ---------- AÑADAS ----------
+if(anyada && v > 0){
+  if(!litrosPorAnyada[anyada]){
+    litrosPorAnyada[anyada] = 0;
+  }
+
+  litrosPorAnyada[anyada] += v;
+}
 
     if(p!==null){
       const H = Math.pow(10,-p);
@@ -197,8 +227,18 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
   const pctDuelas = (litrosDuelas / total) * 100;
   const pctJoven = (litrosJoven / total) * 100;
 
+  // ---------- PORCENTAJES POR AÑADA ----------
+const porcentajesAnyada = Object.entries(litrosPorAnyada)
+  .sort((a,b) => Number(a[0]) - Number(b[0]))
+  .map(([anyada, litros]) => {
+    const porcentaje = (litros / total) * 100;
+
+    return `<p><strong>% Añada ${anyada}:</strong> ${porcentaje.toFixed(1)} %</p>`;
+  })
+  .join('');
+
   mixResults.innerHTML = `
-    <h3>Resultado Mezcla</h3>
+    <h3>RESULTADO MEZCLA</h3>
     <p><strong>Depósito Final:</strong> ${el('mixFinalDeposit') ? el('mixFinalDeposit').value || '—' : '—'}</p>
     <p><strong>Volumen Total:</strong> ${total.toFixed(0)} L</p>
     <p><strong>Grado:</strong> ${finalGrad.toFixed(2)} %</p>
@@ -206,6 +246,7 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
     <p><strong>Acidez:</strong> ${finalAci.toFixed(2)} g/L</p>
 
     <hr>
+<h3>PORCENTAJE POR CRIANZA</h3>
 
     <p><strong>Crianza Media:</strong> ${crianzaMedia.toFixed(1)} Meses</p>
     <p><strong>Duelas Media:</strong> ${duelasMedia.toFixed(1)} Meses</p>
@@ -213,6 +254,12 @@ if (el('calcMix')) el('calcMix').addEventListener('click', ()=> {
     <p><strong>% Crianza:</strong> ${pctCrianza.toFixed(1)} %</p>
     <p><strong>% Duelas:</strong> ${pctDuelas.toFixed(1)} %</p>
     <p><strong>% Joven:</strong> ${pctJoven.toFixed(1)} %</p>
+
+    <hr>
+
+<h3>PORCENTAJE POR AÑADA</h3>
+
+${porcentajesAnyada}
   `;
 });
 
@@ -245,6 +292,7 @@ if (el('saveMix')) el('saveMix').addEventListener('click', ()=>{
     grado:r.querySelector('.mixGrad').value,
     ph:r.querySelector('.mixPh').value,
     acidez:r.querySelector('.mixAci').value,
+    anyada: r.querySelector('.mixAnyada')?.value || '',
     crianza:r.querySelector('.mixCrianza')?.value || '',
     duelas:r.querySelector('.mixDuelas')?.value || '',
     caracteristicas:r.querySelector('.mixCaract')?.value || ''
@@ -276,6 +324,7 @@ function loadMix(){
         r.grado,
         r.ph,
         r.acidez,
+        r.anyada || '',
         r.crianza,
         r.duelas,
         r.caracteristicas
