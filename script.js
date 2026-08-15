@@ -1240,6 +1240,42 @@ function updateBarrYearTotals() {
   if (pendingDiv) {
   pendingDiv.innerHTML = `<strong>Pendiente de Vaciar:</strong> ${litrosPendientes ? litrosPendientes.toFixed(0) : 0} L`;
 }
+
+// ---------- ORDENAR BARRICAS POR CRIANZA ----------
+if (el('ordenarBarricas')) {
+  el('ordenarBarricas').addEventListener('click', () => {
+
+    if (!barrBody) return;
+
+    const rows = [...barrBody.querySelectorAll('tr')];
+
+    rows.sort((a, b) => {
+
+      const fechaA = a.querySelector('.b_fecha')?.value || '';
+      const fechaB = b.querySelector('.b_fecha')?.value || '';
+
+      // Las filas sin fecha van al final
+      if (!fechaA && !fechaB) return 0;
+      if (!fechaA) return 1;
+      if (!fechaB) return -1;
+
+      // Fecha más antigua = más meses de crianza
+      // Las fechas YYYY-MM-DD se pueden comparar directamente
+      if (fechaA < fechaB) return -1;
+      if (fechaA > fechaB) return 1;
+
+      return 0;
+    });
+
+    // Volver a colocar las filas en el nuevo orden
+    rows.forEach(row => {
+      barrBody.appendChild(row);
+    });
+
+    updateBarrTotals();
+    updateBarrYearTotals();
+  });
+}
   
 }
 

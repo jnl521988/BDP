@@ -350,3 +350,10 @@ input[type="number"],input[type="text"],select{width:100%;padding:10px;border-ra
     print-color-adjust: exact !important;
   }
 }
+
+/* ===== ANCHO COLUMNA AÑADA - BARRICAS ===== */
+#barrTable th:nth-child(5),
+#barrTable td:nth-child(5) {
+  min-width: 100px;
+  width: 100px;
+}
