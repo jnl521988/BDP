@@ -357,3 +357,38 @@ input[type="number"],input[type="text"],select{width:100%;padding:10px;border-ra
   min-width: 100px;
   width: 100px;
 }
+
+#barrTable .b_anyada {
+  width: 100%;
+}
+
+
+/* ===== ANCHO COLUMNA AÑADA - MEZCLAS ===== */
+#mixTable th:nth-child(7),
+#mixTable td:nth-child(7) {
+  min-width: 100px;
+  width: 100px;
+}
+
+#mixTable .mixAnyada {
+  width: 100%;
+}
+
+
+/* ===== ANCHO COLUMNA AÑADA - DEPÓSITOS ===== */
+#bodegaTable th:nth-child(8),
+#bodegaTable td:nth-child(8) {
+  min-width: 100px;
+  width: 100px;
+}
+
+#bodegaTable .b_anyada {
+  width: 100%;
+}
+
+/* ===== ANCHO COLUMNA SO₂ LIBRE - DEPÓSITOS ===== */
+#bodegaTable th:nth-child(9),
+#bodegaTable td:nth-child(9) {
+  min-width: 100px;
+  width: 100px;
+}
