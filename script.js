@@ -65,6 +65,10 @@ function makeDepositSelect(){
     .map((_,i)=>`<option value="${i+1}">${i+1}</option>`)
     .join('');
 
+      // 👉 añadir Auxiliares
+  options += `<option value="auxiliar1">Auxiliar 1</option>`;
+  options += `<option value="auxiliar2">Auxiliar 2</option>`;
+
   // 👉 añadir Barricas
   options += `<option value="barricas">Barricas</option>`;
 
