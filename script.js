@@ -1609,6 +1609,7 @@ if(el('removeOne')) el('removeOne').addEventListener('click', ()=>{ if(!selected
 
 /*** EXPORTACIÓN SALA DE BARRICAS JPG ***/
 function exportSalaCompletaJPG(){
+
   const key = `sala${currentSala}`;
   const state = salaState[key] || {};
 
@@ -1622,139 +1623,283 @@ function exportSalaCompletaJPG(){
   });
 
   // Medidas
-  const cellW = 48, cellH = 48, cols = SALA_COLS, rows = SALA_ROWS;
-  const gridW = cols*(cellW+6)+20;
-  const gridH = rows*(cellH+6)+40;
-  const lateralW = 220;
+  const cellW = 48;
+  const cellH = 48;
+  const cols = SALA_COLS;
+  const rows = SALA_ROWS;
+
+  const gridW = cols * (cellW + 6) + 20;
+  const gridH = rows * (cellH + 6) + 40;
+
+  const lateralW = 260;
   const width = gridW + lateralW + 40;
-  const height = gridH + 180;
+
+  // Altura automática según los elementos del panel lateral
+  const panelBottom = 80 + paletteItems.length * 34;
+  const totalsY = Math.max(gridH + 90, panelBottom + 25);
+  const height = totalsY + 90;
 
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">`;
+
   svg += `<rect width="100%" height="100%" fill="#ffffff"/>`;
 
   // Título
-  svg += `<text x="${width/2}" y="40" font-size="28" text-anchor="middle" font-weight="bold">SALA ${currentSala}</text>`;
+  svg += `
+    <text x="${width/2}" y="40"
+      font-size="28"
+      text-anchor="middle"
+      font-weight="bold">
+      SALA ${currentSala}
+    </text>
+  `;
 
-  // Cuadrícula
-  for(let r=0;r<rows;r++){
-    for(let c=0;c<cols;c++){
-      const idx = r*cols+c;
-      const x = 20+c*(cellW+6);
-      const y = 70+r*(cellH+6);
+  // CUADRÍCULA
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+
+      const idx = r * cols + c;
+      const x = 20 + c * (cellW + 6);
+      const y = 70 + r * (cellH + 6);
+
       const st = state[idx];
-      const fill = st ? (colorMap[st.colorName] || '#ddd') : '#f7f7f8';
-      for(let r = 0; r < rows; r++){
-  for(let c = 0; c < cols; c++){
 
-    const idx = r * cols + c;
-    const x = 20 + c * (cellW + 6);
-    const y = 70 + r * (cellH + 6);
+      if(!st){
+        svg += `
+          <rect x="${x}" y="${y}"
+            width="${cellW}" height="${cellH}"
+            rx="6"
+            fill="#f7f7f8"
+            stroke="#ddd"/>
+        `;
+        continue;
+      }
 
-    const st = state[idx];
+      const fill = colorMap[st.colorName] || '#ddd';
 
-    if(!st){
-      svg += `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="6" fill="#f7f7f8" stroke="#ddd"/>`;
-      continue;
-    }
-
-    const fill = colorMap[st.colorName] || '#ddd';
-    const esDivina = st.colorName.startsWith('DIVINA');
-
-    if(esDivina){
       const cx = x + cellW / 2;
       const cy = y + cellH / 2;
-      const radius = cellW / 2;
+
+      // DIVINA: círculo
+      if(st.colorName.startsWith('DIVINA')){
+
+        svg += `
+          <circle cx="${cx}" cy="${cy}" r="22"
+            fill="${fill}" stroke="#ddd"/>
+        `;
+
+        // Borde negro para huevos de hormigón
+        if(st.hormigon){
+          svg += `
+            <circle cx="${cx}" cy="${cy}" r="23"
+              fill="none"
+              stroke="#000000"
+              stroke-width="3"/>
+          `;
+        }
+
+      // 300: forma de huevo
+      }else if(st.colorName === '300'){
+
+        svg += `
+          <path
+            d="
+              M ${cx} ${y+2}
+              C ${x+39} ${y+2}, ${x+48} ${y+19}, ${x+43} ${y+34}
+              C ${x+39} ${y+46}, ${x+29} ${y+48}, ${cx} ${y+48}
+              C ${x+19} ${y+48}, ${x+9} ${y+46}, ${x+5} ${y+34}
+              C ${x} ${y+19}, ${x+9} ${y+2}, ${cx} ${y+2}
+              Z
+            "
+            fill="${fill}"
+            stroke="#ddd"/>
+        `;
+
+      // 500: forma de barrica
+      }else if(st.colorName === '500'){
+
+        svg += `
+          <path
+            d="
+              M ${x+8} ${y+2}
+              C ${x+2} ${y+12}, ${x+2} ${y+36}, ${x+8} ${y+46}
+              Q ${cx} ${y+51}, ${x+40} ${y+46}
+              C ${x+46} ${y+36}, ${x+46} ${y+12}, ${x+40} ${y+2}
+              Q ${cx} ${y-3}, ${x+8} ${y+2}
+              Z
+            "
+            fill="${fill}"
+            stroke="#ddd"/>
+        `;
+
+      // Resto: cuadrado
+      }else{
+
+        svg += `
+          <rect x="${x}" y="${y}"
+            width="${cellW}" height="${cellH}"
+            rx="6"
+            fill="${fill}"
+            stroke="#ddd"/>
+        `;
+      }
+
+      // Número de recipientes
+      svg += `
+        <text
+          x="${cx}"
+          y="${cy}"
+          font-size="12"
+          text-anchor="middle"
+          dominant-baseline="middle"
+          fill="#fff"
+          font-weight="bold">
+          ${st.count}
+        </text>
+      `;
+    }
+  }
+
+  // PANEL LATERAL
+  let yL = 80;
+
+  svg += `
+    <text x="${gridW+30}" y="70"
+      font-size="18"
+      font-weight="bold">
+      Barricas
+    </text>
+  `;
+
+  paletteItems.forEach(p => {
+
+    const px = gridW + 30;
+    const py = yL;
+
+    const fill = colorMap[p.name] || '#999';
+
+    // Marcador HORMIGÓN
+    if(p.name === 'HORMIGON'){
 
       svg += `
         <circle
-          cx="${cx}"
-          cy="${cy}"
-          r="${radius}"
-          fill="${fill}"
-          stroke="#ddd"
-        />
+          cx="${px+12}"
+          cy="${py+12}"
+          r="10"
+          fill="none"
+          stroke="#000"
+          stroke-width="3"/>
       `;
-    } else {
+
+    // DIVINA: círculo
+    }else if(p.name.startsWith('DIVINA')){
+
+      svg += `
+        <circle
+          cx="${px+12}"
+          cy="${py+12}"
+          r="11"
+          fill="${fill}"/>
+      `;
+
+    // 300: huevo
+    }else if(p.name === '300'){
+
+      svg += `
+        <path
+          d="
+            M ${px+12} ${py}
+            C ${px+22} ${py}, ${px+24} ${py+10}, ${px+21} ${py+17}
+            C ${px+19} ${py+23}, ${px+5} ${py+23}, ${px+3} ${py+17}
+            C ${px} ${py+10}, ${px+2} ${py}, ${px+12} ${py}
+            Z
+          "
+          fill="${fill}"/>
+      `;
+
+    // 500: barrica
+    }else if(p.name === '500'){
+
+      svg += `
+        <path
+          d="
+            M ${px+5} ${py}
+            Q ${px-1} ${py+10} ${px+5} ${py+22}
+            Q ${px+12} ${py+26} ${px+19} ${py+22}
+            Q ${px+25} ${py+10} ${px+19} ${py}
+            Q ${px+12} ${py-4} ${px+5} ${py}
+            Z
+          "
+          fill="${fill}"/>
+      `;
+
+    // Resto: cuadrado
+    }else{
+
       svg += `
         <rect
-          x="${x}"
-          y="${y}"
-          width="${cellW}"
-          height="${cellH}"
-          rx="6"
-          fill="${fill}"
-          stroke="#ddd"
-        />
+          x="${px}"
+          y="${py+2}"
+          width="24"
+          height="20"
+          rx="4"
+          fill="${fill}"/>
       `;
     }
 
     svg += `
       <text
-        x="${x + cellW / 2}"
-        y="${y + cellH / 2}"
-        font-size="12"
-        text-anchor="middle"
-        alignment-baseline="middle"
-        fill="#fff"
-      >
-        ${st.count}
+        x="${gridW+68}"
+        y="${yL+17}"
+        font-size="14">
+        ${p.label}
       </text>
     `;
-  }
-}
-      if(st) svg += `<text x="${x+cellW/2}" y="${y+cellH/2}" font-size="12" text-anchor="middle" alignment-baseline="middle" fill="#fff">${st.count}</text>`;
-    }
-  }
 
-  // Panel lateral
-  let yL = 80;
-  svg += `<text x="${gridW+30}" y="70" font-size="18" font-weight="bold">Barricas</text>`;
-  paletteItems.forEach(p => {
-    const esDivina = p.name.startsWith('DIVINA');
-
-if(esDivina){
-  svg += `
-    <circle
-      cx="${gridW + 40}"
-      cy="${yL + 10}"
-      r="10"
-      fill="${colorMap[p.name] || '#999'}"
-    />
-  `;
-} else {
-  svg += `
-    <rect
-      x="${gridW + 30}"
-      y="${yL}"
-      width="20"
-      height="20"
-      rx="4"
-      fill="${colorMap[p.name] || '#999'}"
-    />
-  `;
-}
-    svg += `<text x="${gridW+60}" y="${yL+15}" font-size="14">${p.label}</text>`;
-    yL += 28;
+    yL += 34;
   });
 
-  // Totales
-  svg += `<rect x="0" y="${gridH+90}" width="${width}" height="70" fill="#e9ecef"/>`;
-  svg += `<text x="${width/2}" y="${gridH+120}" font-size="20" text-anchor="middle" font-weight="bold">Total Sala ${currentSala}: ${totalSala} barricas</text>`;
-  svg += `<text x="${width/2}" y="${gridH+145}" font-size="18" text-anchor="middle">Total Bodega (3 salas): ${totalGlobal} barricas</text>`;
+  // TOTALES
+  svg += `
+    <rect x="0" y="${totalsY}"
+      width="${width}" height="75"
+      fill="#e9ecef"/>
+
+    <text x="${width/2}" y="${totalsY+28}"
+      font-size="20"
+      text-anchor="middle"
+      font-weight="bold">
+      Total Sala ${currentSala}: ${totalSala} barricas
+    </text>
+
+    <text x="${width/2}" y="${totalsY+55}"
+      font-size="18"
+      text-anchor="middle">
+      Total Bodega (3 salas): ${totalGlobal} barricas
+    </text>
+  `;
 
   svg += `</svg>`;
 
+  // CREAR JPG
   const img = new Image();
+
   img.onload = function(){
+
     const canvas = document.createElement('canvas');
+
     canvas.width = img.width;
     canvas.height = img.height;
-    canvas.getContext('2d').drawImage(img,0,0);
+
+    canvas.getContext('2d').drawImage(img, 0, 0);
+
     const link = document.createElement('a');
+
     link.download = `Sala_${currentSala}.jpg`;
-    link.href = canvas.toDataURL('image/jpeg',0.95);
+    link.href = canvas.toDataURL('image/jpeg', 0.95);
+
     link.click();
   };
+
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
@@ -2668,12 +2813,14 @@ window.addEventListener('DOMContentLoaded', ()=>{
   updateTotalesBarricas();
 });
 
+
 /*** EXPORTAR SALA DE BARRICAS A PDF ***/
 function exportSalaCompletaPDF(){
-    // Crear un div temporal que contenga el SVG de la sala (igual que en JPG)
+
     const key = `sala${currentSala}`;
     const state = salaState[key] || {};
 
+    // Totales
     let totalSala = 0;
     Object.values(state).forEach(c => totalSala += c.count || 0);
 
@@ -2683,154 +2830,315 @@ function exportSalaCompletaPDF(){
     });
 
     // Medidas
-    const cellW = 48, cellH = 48, cols = SALA_COLS, rows = SALA_ROWS;
-    const gridW = cols*(cellW+6)+20;
-    const gridH = rows*(cellH+6)+40;
-    const lateralW = 220;
+    const cellW = 48;
+    const cellH = 48;
+    const cols = SALA_COLS;
+    const rows = SALA_ROWS;
+
+    const gridW = cols * (cellW + 6) + 20;
+    const gridH = rows * (cellH + 6) + 40;
+
+    const lateralW = 260;
     const width = gridW + lateralW + 40;
-    const height = gridH + 180;
 
-    // Crear el SVG
-    let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">`;
+    // Altura automática del panel lateral
+    const panelBottom = 80 + paletteItems.length * 34;
+    const totalsY = Math.max(gridH + 90, panelBottom + 25);
+    const height = totalsY + 90;
+
+    // Crear SVG
+    let svg = `<svg xmlns="http://www.w3.org/2000/svg"
+        width="${width}" height="${height}">`;
+
     svg += `<rect width="100%" height="100%" fill="#ffffff"/>`;
-    svg += `<text x="${width/2}" y="40" font-size="28" text-anchor="middle" font-weight="bold">SALA ${currentSala}</text>`;
 
-   for(let r=0; r<rows; r++){
-    for(let c=0; c<cols; c++){
+    svg += `
+        <text x="${width/2}" y="40"
+            font-size="28"
+            text-anchor="middle"
+            font-weight="bold">
+            SALA ${currentSala}
+        </text>
+    `;
 
-        const idx = r * cols + c;
-        const x = 20 + c * (cellW + 6);
-        const y = 70 + r * (cellH + 6);
+    // CUADRÍCULA
+    for(let r = 0; r < rows; r++){
+        for(let c = 0; c < cols; c++){
 
-        const st = state[idx];
+            const idx = r * cols + c;
+            const x = 20 + c * (cellW + 6);
+            const y = 70 + r * (cellH + 6);
 
-        if(!st){
+            const st = state[idx];
+
+            if(!st){
+                svg += `
+                    <rect x="${x}" y="${y}"
+                        width="${cellW}" height="${cellH}"
+                        rx="6"
+                        fill="#f7f7f8"
+                        stroke="#ddd"/>
+                `;
+                continue;
+            }
+
+            const fill = colorMap[st.colorName] || '#ddd';
+            const cx = x + cellW / 2;
+            const cy = y + cellH / 2;
+
+            // DIVINA: círculo
+            if(st.colorName.startsWith('DIVINA')){
+
+                svg += `
+                    <circle cx="${cx}" cy="${cy}" r="22"
+                        fill="${fill}" stroke="#ddd"/>
+                `;
+
+                // Marcador de hormigón
+                if(st.hormigon){
+                    svg += `
+                        <circle cx="${cx}" cy="${cy}" r="23"
+                            fill="none"
+                            stroke="#000"
+                            stroke-width="3"/>
+                    `;
+                }
+
+            // 300: forma de huevo
+            }else if(st.colorName === '300'){
+
+                svg += `
+                    <path
+                        d="
+                            M ${cx} ${y+2}
+                            C ${x+39} ${y+2}, ${x+48} ${y+19}, ${x+43} ${y+34}
+                            C ${x+39} ${y+46}, ${x+29} ${y+48}, ${cx} ${y+48}
+                            C ${x+19} ${y+48}, ${x+9} ${y+46}, ${x+5} ${y+34}
+                            C ${x} ${y+19}, ${x+9} ${y+2}, ${cx} ${y+2}
+                            Z
+                        "
+                        fill="${fill}"
+                        stroke="#ddd"/>
+                `;
+
+            // 500: forma de barrica
+            }else if(st.colorName === '500'){
+
+                svg += `
+                    <path
+                        d="
+                            M ${x+8} ${y+2}
+                            C ${x+2} ${y+12}, ${x+2} ${y+36}, ${x+8} ${y+46}
+                            Q ${cx} ${y+51}, ${x+40} ${y+46}
+                            C ${x+46} ${y+36}, ${x+46} ${y+12}, ${x+40} ${y+2}
+                            Q ${cx} ${y-3}, ${x+8} ${y+2}
+                            Z
+                        "
+                        fill="${fill}"
+                        stroke="#ddd"/>
+                `;
+
+            // Resto: cuadrados
+            }else{
+
+                svg += `
+                    <rect x="${x}" y="${y}"
+                        width="${cellW}" height="${cellH}"
+                        rx="6"
+                        fill="${fill}"
+                        stroke="#ddd"/>
+                `;
+            }
+
+            // Número
             svg += `
-                <rect
-                    x="${x}"
-                    y="${y}"
-                    width="${cellW}"
-                    height="${cellH}"
-                    rx="6"
-                    fill="#f7f7f8"
-                    stroke="#ddd"
-                />
+                <text x="${cx}" y="${cy}"
+                    font-size="12"
+                    text-anchor="middle"
+                    dominant-baseline="middle"
+                    fill="#fff"
+                    font-weight="bold">
+                    ${st.count}
+                </text>
             `;
-            continue;
         }
+    }
 
-        const fill = colorMap[st.colorName] || '#ddd';
+    // PANEL LATERAL
+    let yL = 80;
 
-        const esDivina =
-            st.colorName === 'DIVINA-1' ||
-            st.colorName === 'DIVINA-2';
+    svg += `
+        <text x="${gridW+30}" y="70"
+            font-size="18"
+            font-weight="bold">
+            Barricas
+        </text>
+    `;
 
-        if(esDivina){
+    paletteItems.forEach(p => {
+
+        const px = gridW + 30;
+        const py = yL;
+        const fill = colorMap[p.name] || '#999';
+
+        // HORMIGÓN
+        if(p.name === 'HORMIGON'){
 
             svg += `
-                <circle
-                    cx="${x + cellW/2}"
-                    cy="${y + cellH/2}"
-                    r="${cellW/2}"
-                    fill="${fill}"
-                    stroke="#ddd"
-                />
+                <circle cx="${px+12}" cy="${py+12}"
+                    r="10"
+                    fill="none"
+                    stroke="#000"
+                    stroke-width="3"/>
+            `;
+
+        // DIVINA
+        }else if(p.name.startsWith('DIVINA')){
+
+            svg += `
+                <circle cx="${px+12}" cy="${py+12}"
+                    r="11"
+                    fill="${fill}"/>
+            `;
+
+        // 300: huevo
+        }else if(p.name === '300'){
+
+            svg += `
+                <path
+                    d="
+                        M ${px+12} ${py}
+                        C ${px+22} ${py}, ${px+24} ${py+10}, ${px+21} ${py+17}
+                        C ${px+19} ${py+23}, ${px+5} ${py+23}, ${px+3} ${py+17}
+                        C ${px} ${py+10}, ${px+2} ${py}, ${px+12} ${py}
+                        Z
+                    "
+                    fill="${fill}"/>
+            `;
+
+        // 500: barrica
+        }else if(p.name === '500'){
+
+            svg += `
+                <path
+                    d="
+                        M ${px+5} ${py}
+                        Q ${px-1} ${py+10} ${px+5} ${py+22}
+                        Q ${px+12} ${py+26} ${px+19} ${py+22}
+                        Q ${px+25} ${py+10} ${px+19} ${py}
+                        Q ${px+12} ${py-4} ${px+5} ${py}
+                        Z
+                    "
+                    fill="${fill}"/>
             `;
 
         }else{
 
             svg += `
-                <rect
-                    x="${x}"
-                    y="${y}"
-                    width="${cellW}"
-                    height="${cellH}"
-                    rx="6"
-                    fill="${fill}"
-                    stroke="#ddd"
-                />
+                <rect x="${px}" y="${py+2}"
+                    width="24" height="20"
+                    rx="4"
+                    fill="${fill}"/>
             `;
-
         }
 
         svg += `
-            <text
-                x="${x + cellW/2}"
-                y="${y + cellH/2}"
-                font-size="12"
-                text-anchor="middle"
-                alignment-baseline="middle"
-                fill="#fff"
-            >
-                ${st.count}
+            <text x="${gridW+68}" y="${yL+17}"
+                font-size="14">
+                ${p.label}
             </text>
         `;
-    }
-}
 
-    let yL = 80;
-    svg += `<text x="${gridW+30}" y="70" font-size="18" font-weight="bold">Barricas</text>`;
-   paletteItems.forEach(p=>{
+        yL += 34;
+    });
 
-    const esDivina =
-        p.name === 'DIVINA-1' ||
-        p.name === 'DIVINA-2';
+    // TOTALES
+    svg += `
+        <rect x="0" y="${totalsY}"
+            width="${width}" height="75"
+            fill="#e9ecef"/>
 
-    if(esDivina){
+        <text x="${width/2}" y="${totalsY+28}"
+            font-size="20"
+            text-anchor="middle"
+            font-weight="bold">
+            Total Sala ${currentSala}: ${totalSala} barricas
+        </text>
 
-        svg += `
-            <circle
-                cx="${gridW + 40}"
-                cy="${yL + 10}"
-                r="10"
-                fill="${colorMap[p.name] || '#999'}"
-            />
-        `;
+        <text x="${width/2}" y="${totalsY+55}"
+            font-size="18"
+            text-anchor="middle">
+            Total Bodega (3 salas): ${totalGlobal} barricas
+        </text>
+    `;
 
-    }else{
-
-        svg += `
-            <rect
-                x="${gridW + 30}"
-                y="${yL}"
-                width="20"
-                height="20"
-                rx="4"
-                fill="${colorMap[p.name] || '#999'}"
-            />
-        `;
-
-    }
-
-    svg += `<text x="${gridW+60}" y="${yL+15}" font-size="14">${p.label}</text>`;
-
-    yL += 28;
-});
-
-    svg += `<rect x="0" y="${gridH+90}" width="${width}" height="70" fill="#e9ecef"/>`;
-    svg += `<text x="${width/2}" y="${gridH+120}" font-size="20" text-anchor="middle" font-weight="bold">Total Sala ${currentSala}: ${totalSala} barricas</text>`;
-    svg += `<text x="${width/2}" y="${gridH+145}" font-size="18" text-anchor="middle">Total Bodega (3 salas): ${totalGlobal} barricas</text>`;
     svg += `</svg>`;
 
-    // Insertarlo en un div temporal para html2canvas
+    // CREAR PDF
     const tempDiv = document.createElement('div');
+
     tempDiv.style.position = 'absolute';
     tempDiv.style.left = '-9999px';
+    tempDiv.style.top = '0';
+    tempDiv.style.width = width + 'px';
+    tempDiv.style.height = height + 'px';
+
     tempDiv.innerHTML = svg;
     document.body.appendChild(tempDiv);
 
-    html2canvas(tempDiv, { backgroundColor:"#ffffff", scale:2 }).then(canvas=>{
+    html2canvas(tempDiv, {
+        backgroundColor: "#ffffff",
+        scale: 2,
+        width: width,
+        height: height
+    }).then(canvas => {
+
         const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
         const { jsPDF } = window.jspdf;
+
         const pdf = new jsPDF('landscape');
-        pdf.addImage(imgData, 'JPEG', 10, 10, 270, 160);
+
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+
+        // Ajustar imagen completa a la página
+        const margin = 10;
+        const maxWidth = pageWidth - margin * 2;
+        const maxHeight = pageHeight - margin * 2;
+
+        const ratio = Math.min(
+            maxWidth / canvas.width,
+            maxHeight / canvas.height
+        );
+
+        const imgWidth = canvas.width * ratio;
+        const imgHeight = canvas.height * ratio;
+
+        const posX = (pageWidth - imgWidth) / 2;
+        const posY = (pageHeight - imgHeight) / 2;
+
+        pdf.addImage(
+            imgData,
+            'JPEG',
+            posX,
+            posY,
+            imgWidth,
+            imgHeight
+        );
+
         pdf.save(`Sala_${currentSala}.pdf`);
+
         document.body.removeChild(tempDiv);
-    }).catch(e=>{
+
+    }).catch(e => {
+
         alert("Error al generar PDF: " + e.message);
+
         document.body.removeChild(tempDiv);
     });
 }
 
 // ASIGNAR EVENTO AL BOTÓN PDF DE SALA
-if(el('exportSalaPDF')) el('exportSalaPDF').addEventListener('click', exportSalaCompletaPDF);
+if(el('exportSalaPDF'))
+    el('exportSalaPDF').addEventListener('click', exportSalaCompletaPDF);
