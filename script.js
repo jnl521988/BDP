@@ -1458,9 +1458,11 @@ function renderPalette(){
 
       if (it.name.startsWith('DIVINA')) {
         d.className = 'pallet-item pallet-divina';
-      } else if (it.name === '300') {
-        d.className = 'pallet-item pallet-huevo';
-      } else {
+     } else if (it.name === '300') {
+  d.className = 'pallet-item pallet-huevo';
+} else if (it.name === '500') {
+  d.className = 'pallet-item pallet-barrica';
+} else {
         d.className = 'pallet-item';
       }
 
@@ -1584,10 +1586,10 @@ if(state.hormigon){
   // Formas de los bloques interiores
 if(state.colorName.startsWith('DIVINA')){
   count.style.borderRadius = '50%';
-
 }else if(state.colorName === '300'){
   count.style.borderRadius = '50% 50% 45% 45% / 60% 60% 40% 40%';
-
+}else if(state.colorName === '500'){
+  count.style.borderRadius = '18% / 35%';
 }else{
   count.style.borderRadius = '6px';
 }

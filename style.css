@@ -430,3 +430,8 @@ input[type="number"],input[type="text"],select{width:100%;padding:10px;border-ra
   color: #000;
   text-align: center;
 }
+
+/* Forma de barrica para 500 litros */
+.pallet-barrica {
+  border-radius: 18% / 35% !important;
+}
