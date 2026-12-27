@@ -47,8 +47,15 @@ const colorMap = {
   'PLATON-1':'#4b5563',
   'PLATON-2':'#9ca3af',
   'DIVINA-1':'#982787eb',
-  'DIVINA-2':'#e333d7',
-  'LOQUILLO':'#531c74ff',
+'DIVINA-2':'#e333d7',
+'DIVINA-3':'#701556',
+'DIVINA-4':'#33052e',
+
+'LOQUILLO-1':'#531c74ff',
+'LOQUILLO-2':'#9b72bd',
+
+// Compatibilidad con las antiguas casillas guardadas
+'LOQUILLO':'#531c74ff',
   'EL PRINCIPITO':'rgb(219, 210, 34)',
   '300':'#7f4916ff',
   '500':'#36832aff'
@@ -931,7 +938,10 @@ const barrCount = el('barrCount');
 const barrLitros = el('barrLitros');
 
 function makeColorOptions() {
-  return Object.keys(colorMap).map(k => `<option value="${k}">${k}</option>`).join('');
+  return Object.keys(colorMap)
+    .filter(k => k !== 'LOQUILLO')
+    .map(k => `<option value="${k}">${k}</option>`)
+    .join('');
 }
 
 function addBarrRow(count = 1, type = 225, anyada = 2022, fecha = '', color = '', carac = '') {
@@ -1396,21 +1406,79 @@ const SALA_COLS = 18; const SALA_ROWS = 10; // per requirements
 
 // initialize palette
 const paletteItems = [
-  {name:'24 MOZAS-1',label:'MO1'},{name:'24 MOZAS-2',label:'MO2'},{name:'24 MOZAS-3',label:'MO3'},{name:'24 MOZAS-4',label:'MO4'},
-  {name:'MADREMIA-1',label:'MM1'},{name:'MADREMIA-2',label:'MM2'},{name:'MADREMIA-3',label:'MM3'},{name:'MADREMIA-4',label:'MM4'},
-  {name:'ABRACADABRA-1',label:'AB1'},{name:'ABRACADABRA-2',label:'AB2'},
-  {name:'PLATON-1',label:'PL1'},{name:'PLATON-2',label:'PL2'},
-  {name:'DIVINA-1',label:'DV1'},{name:'DIVINA-2',label:'DV2'},{name:'LOQUILLO',label:'LQ'},{name:'EL PRINCIPITO',label:'EP'},
-  {name:'300',label:'300'},{name:'500',label:'500'}
+  {name:'24 MOZAS-1',label:'MO1'},
+  {name:'24 MOZAS-2',label:'MO2'},
+  {name:'24 MOZAS-3',label:'MO3'},
+  {name:'24 MOZAS-4',label:'MO4'},
+
+  {name:'MADREMIA-1',label:'MM1'},
+  {name:'MADREMIA-2',label:'MM2'},
+  {name:'MADREMIA-3',label:'MM3'},
+  {name:'MADREMIA-4',label:'MM4'},
+
+  {name:'ABRACADABRA-1',label:'AB1'},
+  {name:'ABRACADABRA-2',label:'AB2'},
+
+  {name:'PLATON-1',label:'PL1'},
+  {name:'PLATON-2',label:'PL2'},
+
+  {name:'DIVINA-1',label:'DV1'},
+  {name:'DIVINA-2',label:'DV2'},
+  {name:'DIVINA-3',label:'DV3'},
+  {name:'DIVINA-4',label:'DV4'},
+
+  {name:'LOQUILLO-1',label:'LQ1'},
+  {name:'LOQUILLO-2',label:'LQ2'},
+
+  {name:'EL PRINCIPITO',label:'EP'},
+  {name:'300',label:'300'},
+  {name:'500',label:'500'},
+  {name:'HORMIGON',label:'HORMIGÓN'}
 ];
 
-function renderPalette(){ if(!paletteEl) return; paletteEl.innerHTML=''; paletteItems.forEach(it=>{ const d = document.createElement('div');
+function renderPalette(){
+  if(!paletteEl) return;
 
-if (it.name.startsWith('DIVINA')) {
-  d.className = 'pallet-item pallet-divina';
-} else {
-  d.className = 'pallet-item';
-} d.draggable=true; d.dataset.name=it.name; d.textContent=it.label; d.style.background = colorMap[it.name] || '#999'; d.addEventListener('dragstart', (e)=>{ e.dataTransfer.setData('text/plain', it.name); }); paletteEl.appendChild(d); }); }
+  paletteEl.innerHTML='';
+
+  paletteItems.forEach(it=>{
+
+    const d = document.createElement('div');
+
+    if(it.name === 'HORMIGON'){
+
+      d.className = 'pallet-item pallet-hormigon';
+
+      d.innerHTML = `
+        <span class="hormigon-circulo"></span>
+        <span class="hormigon-texto">HORMIGÓN</span>
+      `;
+
+    }else{
+
+      if (it.name.startsWith('DIVINA')) {
+        d.className = 'pallet-item pallet-divina';
+      } else if (it.name === '300') {
+        d.className = 'pallet-item pallet-huevo';
+      } else {
+        d.className = 'pallet-item';
+      }
+
+      d.textContent = it.label;
+      d.style.background = colorMap[it.name] || '#999';
+    }
+
+    d.draggable = true;
+    d.dataset.name = it.name;
+
+    d.addEventListener('dragstart', (e)=>{
+      e.dataTransfer.setData('text/plain', it.name);
+    });
+
+    paletteEl.appendChild(d);
+  });
+}
+
 renderPalette();
 
 // Sala storage structure: object { sala1: {...cells...}, sala2:..., sala3:... }
@@ -1429,6 +1497,28 @@ function onCellDrop(e){
 
   const state = salaState[key] || {};
   const cellState = state[idx] || null;
+
+  // Marcador de huevos de hormigón
+if(name === 'HORMIGON'){
+
+  if(!cellState){
+    alert('Primero debes colocar un círculo DIVINA.');
+    return;
+  }
+
+  if(!cellState.colorName.startsWith('DIVINA')){
+    alert('El marcador HORMIGÓN solo se puede colocar sobre DIVINA.');
+    return;
+  }
+
+  // Activar o quitar el marcador
+  cellState.hormigon = !cellState.hormigon;
+
+  saveSalaState();
+  renderSalaCell(cell, cellState);
+
+  return;
+}
 
   if(!cellState){
     state[idx] = { colorName: name, count: BARRICAS_POR_DROP };
@@ -1462,6 +1552,8 @@ function renderSalaCell(cell, state){
     count.textContent = '0';
     count.style.background = '';
     count.style.borderRadius = '6px';
+    count.style.outline = '';
+    count.style.outlineOffset = '';
 
     label.textContent = '';
     return;
@@ -1478,14 +1570,27 @@ function renderSalaCell(cell, state){
   count.style.background = col;
   count.textContent = state.count;
 
+  // Borde negro para identificar huevos de hormigón
+if(state.hormigon){
+  count.style.outline = '3px solid black';
+  count.style.outlineOffset = '2px';
+}else{
+  count.style.outline = '';
+  count.style.outlineOffset = '';
+}
+
   label.textContent = state.colorName;
 
-  // DIVINA redonda
-  if(state.colorName.startsWith('DIVINA')){
-    count.style.borderRadius = '50%';
-  }else{
-    count.style.borderRadius = '6px';
-  }
+  // Formas de los bloques interiores
+if(state.colorName.startsWith('DIVINA')){
+  count.style.borderRadius = '50%';
+
+}else if(state.colorName === '300'){
+  count.style.borderRadius = '50% 50% 45% 45% / 60% 60% 40% 40%';
+
+}else{
+  count.style.borderRadius = '6px';
+}
 }
 function renderSala(){ salaNumberLabel.textContent = currentSala; const key = `sala${currentSala}`; const state = salaState[key] || {}; const cells=[...salaGrid.querySelectorAll('.sala-cell')]; cells.forEach(cell=>{ const idx = cell.dataset.idx; const st = state[idx]; if(st) renderSalaCell(cell, st); else renderSalaCell(cell, null); }); }
 

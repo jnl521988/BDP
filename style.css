@@ -392,3 +392,41 @@ input[type="number"],input[type="text"],select{width:100%;padding:10px;border-ra
   min-width: 100px;
   width: 100px;
 }
+
+/* Forma de huevo para el 300 en la paleta */
+.pallet-huevo {
+  border-radius: 50% 50% 45% 45% / 60% 60% 40% 40% !important;
+}
+
+/* =====================================
+   MARCADOR HUEVOS DE HORMIGÓN
+===================================== */
+
+.pallet-hormigon {
+  background: transparent !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #000;
+  border: none !important;
+  cursor: grab;
+}
+
+.hormigon-circulo {
+  width: 30px;
+  height: 30px;
+  border: 3px solid #000;
+  border-radius: 50%;
+  background: transparent;
+  display: block;
+  box-sizing: border-box;
+}
+
+.hormigon-texto {
+  font-size: 10px;
+  font-weight: bold;
+  color: #000;
+  text-align: center;
+}
