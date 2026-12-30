@@ -1950,8 +1950,9 @@ function addLacticRow(){
     <td><input class="lacObj" type="number" step="0.01"></td>
     <td class="lacDose">0</td>
     <td><input class="lacVol" type="number" step="0.01"></td>
-    <td class="lacRes">0</td>
-    <td><button class="small delL">Eliminar</button></td>
+    <td class="lacResL">0</td>
+<td class="lacResKg">0</td>
+<td><button class="small delL">Eliminar</button></td>
   `;
   lacticBody.appendChild(tr);
 
@@ -1966,7 +1967,15 @@ function addLacticRow(){
     const dose = pct ? ((obj - act) / pct) * 1.2 : 0;
 
     tr.querySelector('.lacDose').textContent = dose.toFixed(2);
-    tr.querySelector('.lacRes').textContent = ((vol * dose) / 1000).toFixed(2);
+
+// Resultado en kilos
+const resultadoKg = (vol * dose) / 1000;
+
+// Resultado en litros (densidad 1,152 kg/L)
+const resultadoL = resultadoKg / 1.152;
+
+tr.querySelector('.lacResKg').textContent = resultadoKg.toFixed(2);
+tr.querySelector('.lacResL').textContent = resultadoL.toFixed(2);
   };
 
   tr.querySelectorAll('input, select').forEach(elm =>
